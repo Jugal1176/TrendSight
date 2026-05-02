@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TrendSight AI Framework</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+/* CSS Reset and Base Variables */
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #64748b;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent2: #0ea5e9;
+  --tag-bg: #f1f5f9;
+  --green: #10b981;
+  --red: #ef4444;
+  --yellow: #f59e0b;
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+}
+[data-theme='dark'] {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --card: #1e293b;
+  --border: #334155;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #818cf8;
+  --accent-hover: #a5b4fc;
+  --accent2: #38bdf8;
+  --tag-bg: #334155;
+  --green: #34d399;
+  --red: #f87171;
+  --yellow: #fbbf24;
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+.container { max-width: 1024px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+/* Navigation */
+nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 24px 0; border-bottom: 1px solid var(--border); margin-bottom: 40px;
+  transition: border-color 0.3s;
+  flex-wrap: wrap; gap: 16px;
+}
+.nav-left { display: flex; align-items: center; gap: 32px; flex-wrap: wrap; }
+.nav-logo {
+  font-size: 20px; font-weight: 800; cursor: pointer;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.nav-links { display: flex; gap: 8px; flex-wrap: wrap;}
+.nav-link {
+  background: none; border: none; color: var(--muted);
+  font-family: inherit; font-size: 14px; font-weight: 600;
+  padding: 8px 16px; border-radius: 8px; cursor: pointer; transition: all 0.2s;
+}
+.nav-link:hover { color: var(--text); background: var(--surface); }
+.nav-link.active { color: var(--text); background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow); }
+.theme-btn {
+  background: var(--surface); border: 1px solid var(--border); color: var(--text);
+  width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.2s; flex-shrink: 0;
+}
+.theme-btn:hover { background: var(--tag-bg); transform: scale(1.05); }
+
+/* Pages */
+.page { display: none; animation: fadeIn 0.4s ease both;}
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Home Page */
+.hero { text-align: center; padding: 40px 0; }
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--tag-bg); border: 1px solid var(--border); color: var(--accent);
+  font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+  padding: 6px 14px; border-radius: 100px; margin-bottom: 24px;
+}
+h1 { font-size: clamp(32px, 5vw, 56px); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 18px; color: var(--text); }
+h1 span { color: var(--accent); }
+.subtitle { color: var(--muted); font-size: 16px; font-weight: 500; line-height: 1.6; max-width: 600px; margin: 0 auto 48px; }
+.tools-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+.tool-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 32px 24px; text-align: left; cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: var(--shadow);
+}
+.tool-card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+.tool-icon {
+  width: 48px; height: 48px; border-radius: 12px; background: var(--tag-bg); color: var(--accent);
+  display: flex; align-items: center; justify-content: center; margin-bottom: 20px;
+}
+.tool-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+.tool-desc { font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+/* Text Inputs and Buttons */
+.input-wrap {
+  display: flex; gap: 12px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 8px 8px 8px 20px; transition: border-color 0.2s; margin-bottom: 32px;
+  box-shadow: var(--shadow); flex-wrap: wrap;
+}
+.input-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+.input-wrap input { flex: 1; min-width: 200px; background: none; border: none; outline: none; font-family: inherit; font-size: 16px; color: var(--text); }
+.input-wrap input::placeholder { color: var(--muted); }
+.primary-btn {
+  background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 12px 24px;
+  font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: all 0.2s; display: flex; align-items: center; gap: 8px; justify-content: center;
+}
+.primary-btn:hover { background: var(--accent-hover); }
+.primary-btn:active { transform: scale(0.98); }
+.primary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Textarea */
+.textarea-wrap { margin-bottom: 20px; }
+.textarea-wrap textarea {
+  width: 100%; height: 260px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px; font-family: inherit; font-size: 15px; color: var(--text);
+  resize: vertical; outline: none; transition: border-color 0.2s; box-shadow: var(--shadow);
+}
+.textarea-wrap textarea:focus { border-color: var(--accent); }
+
+/* Pipeline */
+.pipeline {
+  display: flex; margin-bottom: 32px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; overflow: hidden; box-shadow: var(--shadow);
+}
+.pipeline-step { flex: 1; padding: 16px; display: flex; align-items: center; gap: 12px; border-right: 1px solid var(--border); }
+.pipeline-step:last-child { border-right: none; }
+.step-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); flex-shrink: 0; transition: background 0.3s; }
+.step-dot.active { background: var(--accent); box-shadow: 0 0 0 3px rgba(79,70,229,0.2); }
+.step-dot.done { background: var(--green); }
+.step-info { min-width: 0; }
+.step-name { font-size: 12px; font-weight: 700; color: var(--text); text-transform: uppercase; letter-spacing: 0.05em; }
+.step-detail { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.step-detail.done { color: var(--green); font-weight: 500;}
+
+/* Status Loaders */
+.loader { display: none; text-align: center; padding: 40px 0; }
+.loader.active { display: block; }
+.spinner {
+  width: 40px; height: 40px; border: 3px solid var(--border); border-top-color: var(--accent);
+  border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px;
+}
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+.loader p { color: var(--muted); font-size: 15px; font-weight: 500; }
+
+/* Sections */
+.section-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+.section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* Common Output Boxes */
+.output-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; box-shadow: var(--shadow); }
+.output-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 12px;}
+.output-label { font-size: 14px; font-weight: 700; color: var(--text); }
+.copy-btn {
+  background: var(--tag-bg); border: 1px solid var(--border); color: var(--text);
+  font-family: inherit; font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 6px;
+  cursor: pointer; transition: background 0.2s;
+}
+.copy-btn:hover { background: var(--border); }
+.output-content { color: var(--text); font-size: 15px; line-height: 1.7; }
+.output-content h3 { font-size: 18px; margin: 20px 0 10px; color: var(--accent); }
+.output-content strong { color: var(--text); }
+
+/* Articles, Chats, etc. */
+.articles { display: flex; flex-direction: column; gap: 16px; margin-bottom: 40px; }
+.article-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; box-shadow: var(--shadow); transition: border-color 0.2s, transform 0.2s; }
+.article-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.article-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.source-tag { background: var(--tag-bg); color: var(--text); font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 6px; }
+.date-tag { color: var(--muted); font-size: 13px; }
+.sentiment-tag { font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 6px; }
+.sentiment-tag.Positive { background: rgba(16,185,129,0.1); color: var(--green); }
+.sentiment-tag.Negative { background: rgba(239,68,68,0.1); color: var(--red); }
+.sentiment-tag.Neutral { background: rgba(245,158,11,0.1); color: var(--yellow); }
+.article-title { font-size: 18px; font-weight: 700; line-height: 1.4; margin-bottom: 12px; color: var(--text); }
+.article-summary { color: var(--muted); font-size: 15px; line-height: 1.7; padding-left: 20px;}
+.read-link { display: inline-flex; font-size: 14px; font-weight: 600; color: var(--accent); text-decoration: none; margin-top: 16px; align-items: center; gap: 6px; }
+.read-link:hover { color: var(--accent-hover); }
+
+.outputs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 40px; }
+@media(max-width:768px) { .outputs-grid { grid-template-columns: 1fr; } .pipeline {flex-direction: column;} .pipeline-step {border-right: none; border-bottom: 1px solid var(--border);} }
+
+.chart-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 40px; box-shadow: var(--shadow); }
+.chart-inner { position: relative; height: 240px; }
+
+.chat-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 40px; box-shadow: var(--shadow); }
+.chat-messages { min-height: 100px; max-height: 300px; overflow-y: auto; margin-bottom: 20px; display: flex; flex-direction: column; gap: 12px; }
+.chat-msg { padding: 12px 16px; border-radius: 12px; font-size: 14px; line-height: 1.6; max-width: 85%; }
+.chat-msg.user { background: var(--accent); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-msg.bot { background: var(--tag-bg); color: var(--text); align-self: flex-start; border-bottom-left-radius: 4px; }
+.chat-msg.thinking { color: var(--muted); font-style: italic; background: transparent; border: none; padding-left: 0;}
+.chat-input-row { display: flex; gap: 12px; }
+.chat-input { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; color: var(--text); font-family: inherit; font-size: 14px; outline: none; }
+.chat-input:focus { border-color: var(--accent); }
+
+.history-grid { display: flex; flex-direction: column; gap: 16px; }
+.history-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; box-shadow: var(--shadow); }
+.history-topic { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.history-meta { font-size: 13px; color: var(--muted); }
+.history-btn { background: var(--surface); border: 1px solid var(--border); color: var(--accent); font-family: inherit; font-size: 13px; font-weight: 600; padding: 8px 16px; border-radius: 6px; cursor: pointer; }
+.history-btn:hover { border-color: var(--accent); color: var(--accent-hover); }
+
+.error-box { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 8px; padding: 16px 20px; color: var(--red); font-size: 14px; font-weight: 500; margin-bottom: 24px; display: none; }
+.error-box.active { display: block; }
+
+#results { display: none; } #results.active { display: block; animation: fadeIn 0.5s; }
+footer { text-align: center; padding: 32px 0 60px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); margin-top: 60px;}
+footer span { color: var(--text); font-weight: 600;}
+
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- NAVIGATION -->
+  <nav>
+    <div class="nav-left">
+      <div class="nav-logo" onclick="showPage('home')">TrendSight</div>
+      <div class="nav-links">
+        <button class="nav-link active" onclick="showPage('home')" id="nav-home">Home</button>
+        <button class="nav-link" onclick="showPage('analyzer')" id="nav-analyzer">News Pipeline</button>
+        <button class="nav-link" onclick="showPage('predictor')" id="nav-predictor">Trend Predictor</button>
+        <button class="nav-link" onclick="showPage('factcheck')" id="nav-factcheck">Fact Checker</button>
+        <button class="nav-link" onclick="showPage('history')" id="nav-history">History</button>
+      </div>
+    </div>
+    <button class="theme-btn" id="themeToggle" aria-label="Toggle Theme">
+      <svg id="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      <svg id="sun-icon" style="display:none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+    </button>
+  </nav>
+
+  <!-- HOME PAGE -->
+  <div class="page active" id="page-home">
+    <div class="hero">
+      <div class="badge">College Edition · Advanced AI Agents</div>
+      <h1>Intelligent News <span>Research</span></h1>
+      <p class="subtitle">An advanced multi-agent AI framework to fetch real-time news, predict market trends, and automatically analyze biases.</p>
+      
+      <div class="tools-grid">
+        <div class="tool-card" onclick="showPage('analyzer')">
+          <div class="tool-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          </div>
+          <h3 class="tool-title">News Pipeline</h3>
+          <p class="tool-desc">A 3-agent pipeline that fetches live news, performs sentiment analysis, and automatically generates social content.</p>
+        </div>
+        
+        <div class="tool-card" onclick="showPage('predictor')">
+          <div class="tool-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+          </div>
+          <h3 class="tool-title">Trend Predictor Agent</h3>
+          <p class="tool-desc">Enter an industry or topic, and our Futurist Agent will scrape breaking news to forecast 6-month and 5-year impacts.</p>
+        </div>
+
+        <div class="tool-card" onclick="showPage('factcheck')">
+          <div class="tool-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12l5.25 5 2.625-3M8 12l5.25 5L22 7"></path></svg>
+          </div>
+          <h3 class="tool-title">Bias & Fact Checker</h3>
+          <p class="tool-desc">Paste article text to have the AI Investigative Agent evaluate it for political bias, clickbait styling, and general credibility.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TREND PREDICTOR -->
+  <div class="page" id="page-predictor">
+    <div style="max-width: 800px; margin: 0 auto;">
+      <div style="margin-bottom: 24px; text-align: center;">
+        <h2 style="font-size: 28px; font-weight: 800; margin-bottom: 8px;">Futurist Trend Predictor</h2>
+        <p class="subtitle" style="margin: 0 auto;">Enter a topic, and AI will analyze live news to forecast its future impact.</p>
+      </div>
+      
+      <div class="input-wrap">
+        <input type="text" id="predictInput" placeholder="e.g. AI in Healthcare, Electric Vehicles in India..."/>
+        <button class="primary-btn" id="predictBtn" onclick="predictTrends()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          Predict
+        </button>
+      </div>
+
+      <div class="loader" id="predictLoader">
+        <div class="spinner"></div>
+        <p>Fetching real-time data and generating forecast...</p>
+      </div>
+      <div class="error-box" id="predictError"></div>
+
+      <div id="predictResults" style="display: none;">
+        <div class="output-box">
+          <div class="output-header">
+            <span class="output-label">Predictive Impact Report</span>
+            <button class="copy-btn" onclick="copyText('predictOutput', this)">Copy Report</button>
+          </div>
+          <div class="output-content" id="predictOutput"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FACT CHECKER -->
+  <div class="page" id="page-factcheck">
+    <div style="max-width: 800px; margin: 0 auto;">
+      <div style="margin-bottom: 24px; text-align: center;">
+        <h2 style="font-size: 28px; font-weight: 800; margin-bottom: 8px;">Investigative Fact Checker</h2>
+        <p class="subtitle" style="margin: 0 auto;">Analyze any news excerpt for political bias, logical fallacies, and sensationalism.</p>
+      </div>
+      
+      <div class="textarea-wrap">
+        <textarea id="biasInput" placeholder="Paste the news article or text segment you want to analyze here..."></textarea>
+      </div>
+      <div style="text-align: center;">
+        <button class="primary-btn" id="biasBtn" style="display: inline-flex;" onclick="analyzeBias()">Analyze Credibility</button>
+      </div>
+
+      <div class="loader" id="biasLoader" style="margin-top: 24px;">
+        <div class="spinner"></div>
+        <p>Investigating bias and checking context...</p>
+      </div>
+      <div class="error-box" id="biasError" style="margin-top: 24px;"></div>
+
+      <div id="biasResults" style="display: none; margin-top: 32px;">
+        <div class="output-box">
+          <div class="output-header">
+            <span class="output-label">Credibility & Bias Scorecard</span>
+            <button class="copy-btn" onclick="copyText('biasOutput', this)">Copy Analysis</button>
+          </div>
+          <div class="output-content" id="biasOutput"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANALYZER PAGE -->
+  <div class="page" id="page-analyzer">
+    <div style="margin-bottom: 24px; text-align: center;">
+      <h2 style="font-size: 28px; font-weight: 800; margin-bottom: 8px;">Live News Pipeline</h2>
+      <p class="subtitle" style="margin: 0 auto;">Fetch, summarize, and generate social posts automatically.</p>
+    </div>
+    
+    <div class="input-wrap" style="max-width: 800px; margin: 0 auto 32px auto;">
+      <input type="text" id="topicInput" placeholder="Search a topic: e.g., Indian Economy, Space Exploration..."/>
+      <button class="primary-btn" id="searchBtn" onclick="fetchNews()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Analyze
+      </button>
+    </div>
+
+    <div class="pipeline" id="pipeline" style="max-width: 800px; margin: 0 auto 32px auto;">
+      <div class="pipeline-step"><div class="step-dot" id="dot-0"></div><div class="step-info"><div class="step-name">1. Fetch Agent</div><div class="step-detail" id="detail-0">Pending</div></div></div>
+      <div class="pipeline-step"><div class="step-dot" id="dot-1"></div><div class="step-info"><div class="step-name">2. Analysis Agent</div><div class="step-detail" id="detail-1">Pending</div></div></div>
+      <div class="pipeline-step"><div class="step-dot" id="dot-2"></div><div class="step-info"><div class="step-name">3. Writer Agent</div><div class="step-detail" id="detail-2">Pending</div></div></div>
+    </div>
+
+    <div class="error-box" id="errorBox" style="max-width: 800px; margin: 0 auto 24px auto;"></div>
+    <div class="loader" id="loader">
+      <div class="spinner"></div>
+      <p id="loaderText">Agents are working...</p>
+    </div>
+
+    <div id="results">
+      <p class="section-title">Latest Articles Feed</p>
+      <div class="articles" id="articlesList"></div>
+
+      <p class="section-title">Sentiment Analysis</p>
+      <div class="chart-box">
+        <div class="chart-inner"><canvas id="sentimentChart"></canvas></div>
+      </div>
+
+      <p class="section-title">Drafted Content</p>
+      <div class="outputs-grid">
+        <div class="output-box">
+          <div class="output-header">
+            <span class="output-label">LinkedIn Draft</span>
+            <button class="copy-btn" onclick="copyText('linkedinPost', this)">Copy</button>
+          </div>
+          <div class="output-content" id="linkedinPost"></div>
+        </div>
+        <div class="output-box">
+          <div class="output-header">
+            <span class="output-label">X (Twitter) Draft</span>
+            <button class="copy-btn" onclick="copyText('tweetPost', this)">Copy</button>
+          </div>
+          <div class="output-content" id="tweetPost"></div>
+        </div>
+      </div>
+
+      <p class="section-title">Interactive AI QA</p>
+      <div class="chat-box">
+        <div class="chat-messages" id="chatMessages">
+          <div style="text-align: center; color: var(--muted); padding: 20px 0;" id="chatPlaceholder">Ask me anything about the news context...</div>
+        </div>
+        <div class="chat-input-row">
+          <input class="chat-input" id="chatInput" placeholder="e.g. What are the major challenges highlighted?" onkeydown="if(event.key==='Enter') sendChat()"/>
+          <button class="primary-btn" id="chatSend" onclick="sendChat()">Ask</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORY PAGE -->
+  <div class="page" id="page-history">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; flex-wrap: wrap;">
+      <div>
+        <h2 style="font-size:24px; font-weight:800; margin-bottom:4px">Analysis History</h2>
+        <p style="color:var(--muted); font-size:14px">Your recent searches and analytics</p>
+      </div>
+    </div>
+    <div class="history-grid" id="historyGrid"></div>
+  </div>
+
+  <footer>Built with <span>Groq AI + LLaMA 3.3 + Google News RSS</span></footer>
+</div>
+
+<script>
+// --- MARKDOWN FORMATTER HELPER ---
+function formatMarkdown(text) {
+  let html = text.replace(/### (.*?)\n/g, '<h3>$1</h3>');
+  html = html.replace(/## (.*?)\n/g, '<h3>$1</h3>');
+  html = html.replace(/# (.*?)\n/g, '<h3>$1</h3>');
+  html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/\n\n/g, '<br><br>');
+  html = html.replace(/\n- /g, '<br>• ');
+  html = html.replace(/\n\* /g, '<br>• ');
+  return html;
+}
+
+// --- THEME ---
+const themeToggle = document.getElementById('themeToggle');
+const htmlEl = document.documentElement;
+const moonIcon = document.getElementById('moon-icon');
+const sunIcon = document.getElementById('sun-icon');
+
+const savedTheme = localStorage.getItem('theme') || 'light';
+htmlEl.setAttribute('data-theme', savedTheme);
+updateThemeIcons(savedTheme);
+
+themeToggle.addEventListener('click', () => {
+  const newTheme = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  htmlEl.setAttribute('data-theme', newTheme);
+  localStorage.setItem('theme', newTheme);
+  updateThemeIcons(newTheme);
+  if(sentimentChartInstance && window.chartData) renderSentimentChart(window.chartData);
+});
+
+function updateThemeIcons(theme) {
+  if (theme === 'dark') { moonIcon.style.display = 'none'; sunIcon.style.display = 'block'; } 
+  else { moonIcon.style.display = 'block'; sunIcon.style.display = 'none'; }
+}
+
+// --- NAV ---
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(t => t.classList.remove('active'));
+  const targetPage = document.getElementById('page-' + name);
+  if(targetPage) targetPage.classList.add('active');
+  const targetNav = document.getElementById('nav-' + name);
+  if(targetNav) targetNav.classList.add('active');
+  if(name === 'history') loadHistory();
+}
+
+// --- FACT CHECKER ---
+async function analyzeBias() {
+  const text = document.getElementById('biasInput').value.trim();
+  const btn = document.getElementById('biasBtn');
+  const loader = document.getElementById('biasLoader');
+  const results = document.getElementById('biasResults');
+  const errorBox = document.getElementById('biasError');
+
+  if(!text) { errorBox.textContent = "Please enter some text to analyze."; errorBox.style.display = 'block'; return; }
+
+  btn.disabled = true; loader.classList.add('active'); results.style.display = 'none'; errorBox.style.display = 'none';
+
+  try {
+    const res = await fetch('/analyze-bias', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text}) });
+    if(!res.ok) throw new Error("Backend connection failed.");
+    const data = await res.json();
+    document.getElementById('biasOutput').innerHTML = formatMarkdown(data.analysis);
+    results.style.display = 'block';
+  } catch (err) {
+    errorBox.textContent = "Could not connect to backend. Is main.py running?"; errorBox.style.display = 'block';
+  } finally { btn.disabled = false; loader.classList.remove('active'); }
+}
+
+// --- TREND PREDICTOR ---
+async function predictTrends() {
+  const topic = document.getElementById('predictInput').value.trim();
+  const btn = document.getElementById('predictBtn');
+  const loader = document.getElementById('predictLoader');
+  const results = document.getElementById('predictResults');
+  const errorBox = document.getElementById('predictError');
+
+  if(!topic) { errorBox.textContent = "Please enter a topic."; errorBox.style.display = 'block'; return; }
+
+  btn.disabled = true; loader.classList.add('active'); results.style.display = 'none'; errorBox.style.display = 'none';
+
+  try {
+    const res = await fetch('/predict-trends', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({topic}) });
+    if(!res.ok) throw new Error("Backend connection failed.");
+    const data = await res.json();
+    document.getElementById('predictOutput').innerHTML = formatMarkdown(data.prediction);
+    results.style.display = 'block';
+  } catch (err) {
+    errorBox.textContent = "Could not connect to backend. Is main.py running?"; errorBox.style.display = 'block';
+  } finally { btn.disabled = false; loader.classList.remove('active'); }
+}
+
+// --- NEWS ANALYZER ---
+let newsContext = "";
+let sentimentChartInstance = null;
+document.getElementById('topicInput').addEventListener('keydown', e => { if(e.key==='Enter') fetchNews(); });
+document.getElementById('predictInput').addEventListener('keydown', e => { if(e.key==='Enter') predictTrends(); });
+
+function resetPipeline() {
+  [0,1,2].forEach(i=>{
+    document.getElementById('dot-'+i).className='step-dot';
+    document.getElementById('detail-'+i).textContent='Pending';
+    document.getElementById('detail-'+i).className='step-detail';
+  });
+}
+function setPipelineStep(i, state, detail) {
+  document.getElementById('dot-'+i).className='step-dot '+state;
+  document.getElementById('detail-'+i).textContent=detail;
+  if(state==='done') document.getElementById('detail-'+i).className='step-detail done';
+}
+
+async function fetchNews() {
+  const topic = document.getElementById('topicInput').value.trim();
+  const btn=document.getElementById('searchBtn'), loader=document.getElementById('loader'), results=document.getElementById('results'), err=document.getElementById('errorBox');
+  if(!topic){ err.textContent="Enter a topic first!"; err.style.display='block'; return; }
+  
+  btn.disabled=true; loader.classList.add('active'); results.classList.remove('active'); err.style.display='none'; resetPipeline();
+  setPipelineStep(0,'active','Fetching news sources...');
+  
+  try {
+    const res = await fetch('/fetch-news',{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({topic}) });
+    if(!res.ok) {
+        const textObj = await res.json();
+        throw new Error(textObj.detail || "Unknown error");
+    }
+    const data = await res.json();
+
+    if(data.pipeline) data.pipeline.forEach((step, i) => setPipelineStep(i, 'done', step.detail));
+    newsContext = data.context || "";
+    renderArticles(data.articles);
+    window.chartData = data.sentiments;
+    renderSentimentChart(data.sentiments);
+    document.getElementById('linkedinPost').innerHTML = data.linkedin_post;
+    document.getElementById('tweetPost').innerHTML = data.tweet;
+    document.getElementById('chatMessages').innerHTML = '<div style="text-align:center; padding:20px 0; color:var(--muted)">Ask anything about the fetched context...</div>';
+    results.classList.add('active');
+  } catch(e) {
+    err.textContent = "Backend Error: " + (e.message || "connection error."); 
+    err.style.display = 'block'; 
+    resetPipeline();
+  } finally { btn.disabled=false; loader.classList.remove('active'); }
+}
+
+function renderArticles(articles) {
+  const list = document.getElementById('articlesList'); list.innerHTML='';
+  articles.forEach((a,i)=>{
+    const card=document.createElement('div');
+    card.className='article-card'; card.style.animation = `fadeIn 0.5s ${i*0.05}s both`;
+    card.innerHTML=`<div class="article-meta"><span class="source-tag">${a.source}</span><span class="date-tag">${a.publishedAt}</span><span class="sentiment-tag ${a.sentiment}">${a.sentiment}</span></div><div class="article-title">${a.title}</div><div class="article-summary"><ul>${a.summary.split('\n').filter(l=>l.trim()).map(l=>`<li>${l.replace(/^[\*\-•]\s*/,'')}</li>`).join('')}</ul></div><a class="read-link" href="${a.url}" target="_blank">Read source article →</a>`;
+    list.appendChild(card);
+  });
+}
+
+function renderSentimentChart(sentiments) {
+  if(sentimentChartInstance) sentimentChartInstance.destroy();
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  sentimentChartInstance = new Chart(document.getElementById('sentimentChart').getContext('2d'), {
+    type: 'doughnut',
+    data: { labels: ['Positive','Negative','Neutral'], datasets:[{ data:[sentiments.Positive||0, sentiments.Negative||0, sentiments.Neutral||0], backgroundColor:['#10b981','#ef4444','#f59e0b'], borderWidth:0, hoverOffset:4 }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'right', labels:{ color: isDark?'#f8fafc':'#0f172a', font:{family:'Plus Jakarta Sans',size:13}, padding:20, boxWidth:12, boxHeight:12, usePointStyle: true } } }, cutout:'70%' }
+  });
+}
+
+function copyText(id, btn) {
+  navigator.clipboard.writeText(document.getElementById(id).innerText).then(()=>{
+    btn.textContent='Copied!'; setTimeout(()=>btn.textContent='Copy',2000);
+  });
+}
+
+// --- CHAT INTERFACE ---
+async function sendChat() {
+  const input=document.getElementById('chatInput'); const q=input.value.trim();
+  if(!q||!newsContext) return;
+  const messages=document.getElementById('chatMessages');
+  if(messages.children[0] && messages.children[0].innerText.includes('Ask anything')) messages.innerHTML = '';
+  
+  const userMsg=document.createElement('div'); userMsg.className='chat-msg user'; userMsg.textContent=q; messages.appendChild(userMsg);
+  input.value=''; document.getElementById('chatSend').disabled=true;
+  
+  const botMsg=document.createElement('div'); botMsg.className='chat-msg bot thinking'; botMsg.textContent='Analyzing knowledge context...'; messages.appendChild(botMsg);
+  messages.scrollTop=messages.scrollHeight;
+
+  try {
+    const res=await fetch('/chat',{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({question:q, context:newsContext}) });
+    const data=await res.json(); botMsg.className='chat-msg bot'; botMsg.textContent=data.answer;
+  } catch(e) { botMsg.textContent='Error formatting response.'; } finally { document.getElementById('chatSend').disabled=false; messages.scrollTop=messages.scrollHeight; }
+}
+
+// --- HISTORY ---
+async function loadHistory() {
+  const grid=document.getElementById('historyGrid'); grid.innerHTML='<div style="text-align:center; padding:40px; color:var(--muted)">Loading data...</div>';
+  try {
+    const res=await fetch('/history'); const history=await res.json();
+    if(!history.length){ grid.innerHTML='<div style="text-align:center; padding:40px; color:var(--muted)">No history recorded yet.</div>'; return; }
+    grid.innerHTML='';
+    history.forEach((h,i)=>{
+      const card=document.createElement('div'); card.className='history-card'; card.style.animation = `fadeIn 0.3s ${i*0.05}s both`;
+      card.innerHTML=`<div><div class="history-topic">${h.topic}</div><div class="history-meta">${h.timestamp} · Aggregated ${h.article_count} sources</div></div><div><button class="history-btn" onclick="restoreSearch('${h.topic}')">Run Analysis</button></div>`;
+      grid.appendChild(card);
+    });
+  } catch(e) { grid.innerHTML='<div style="text-align:center; padding:40px; color:var(--red)">Failed to load history graph.</div>'; }
+}
+
+function restoreSearch(topic) { showPage('analyzer'); document.getElementById('topicInput').value = topic; fetchNews(); }
+
+showPage('home');
+</script>
+</body>
+</html>
